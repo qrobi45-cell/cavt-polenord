@@ -231,6 +231,32 @@ function loadImage(src){
   im.src=source;
  });
 }
+function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxHeight=Infinity){
+ const paragraphs=String(text??'').split(/\n/);
+ let yy=y;
+ for(const para of paragraphs){
+  const words=para.split(/\s+/);
+  let line='';
+  for(const word of words){
+   const trial=line?line+' '+word:word;
+   if(ctx.measureText(trial).width>maxWidth&&line){
+    ctx.fillText(line,x,yy);
+    yy+=lineHeight;
+    line=word;
+    if(yy-y>maxHeight)return yy;
+   }else{
+    line=trial;
+   }
+  }
+  if(line){
+   ctx.fillText(line,x,yy);
+   yy+=lineHeight;
+   if(yy-y>maxHeight)return yy;
+  }
+ }
+ return yy;
+}
+
 function pdfText(ctx,x,y,w,h,text,size=8,opts={}){
   text=String(text??'').trim();if(!text||text==='—')return;
   ctx.save();ctx.fillStyle=opts.color||'#000';ctx.font=`${opts.bold?'bold ':''}${size}px Arial, Helvetica, sans-serif`;ctx.textBaseline='top';
