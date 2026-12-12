@@ -96,7 +96,7 @@
 <div id="report"></div>
 <script>
 const $=id=>document.getElementById(id);let photos=[];const signatures={padPole:null,padCon:null,padCompany:null};
-function val(id){return ($(id)?.value||'').trim()||'—'}function checked(name){return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(x=>x.value).join(', ')||'—'}
+function val(id){const v=($(id)?.value||'').trim();return !v||v==='À préciser'?'—':v}function checked(name){return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(x=>x.value).join(', ')||'—'}
 function dateFr(v){if(!v)return '—';let [y,m,d]=v.split('-');return `${d}/${m}/${y}`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function row(a,b){return `<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`}function section(title,rows){return `<h2>${esc(title)}</h2><table>${rows.join('')}</table>`}
@@ -278,7 +278,7 @@ async function buildDirectPdfPages(){
   pdfText(ctx,358,172,215,43,val('persons'),8);pdfText(ctx,207,181,85,17,'réf '+val('poleRef'),8);pdfText(ctx,239,219,330,17,val('concessionRef'),8);
   pdfText(ctx,194,260,380,20,val('concession'),8);pdfText(ctx,194,290,380,20,val('address'),8);pdfText(ctx,194,318,380,20,val('object'),8);
   pdfText(ctx,194,359,384,20,`Début : ${dateFr($('startDate').value)}     Fin : ${dateFr($('endDate').value)}     Durée : ${val('duration')}`,7.5);
-  pdfText(ctx,194,388,380,20,val('company'),8);pdfText(ctx,166,460,410,20,'- Chaussée : '+val('roadState'),8);pdfText(ctx,166,498,410,20,'- Trottoir : '+val('sidewalkState'),8);
+  pdfText(ctx,194,388,380,20,val('company'),8);if(val('roadState')!=='—')pdfText(ctx,166,460,410,20,'- Chaussée : '+val('roadState'),8);if(val('sidewalkState')!=='—')pdfText(ctx,166,498,410,20,'- Trottoir : '+val('sidewalkState'),8);
   pdfText(ctx,166,685,410,25,val('buildingState'),8);
   pdfCheckmarks(ctx,'furniture',[['Potelets',165.8,538.7],['Corbeilles',165.8,553],['Barrières',165.8,567.2],['Autres',387.7,538.7]]);
   pdfText(ctx,448,539,125,25,val('furnitureOther'),7);
