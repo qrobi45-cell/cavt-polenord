@@ -91,7 +91,8 @@
 <section class="card"><h2>7. Prescriptions techniques</h2><p class="hint">Les prescriptions ci-dessous reprennent les points du document modèle fourni et seront ajoutées au PDF.</p><div class="checks"><label><input id="includePrescriptions" type="checkbox"> Inclure les prescriptions techniques dans le PDF</label></div><div class="field" style="margin-top:10px"><label for="extraPrescriptions">Notes ou prescriptions complémentaires</label><textarea id="extraPrescriptions"></textarea></div></section>
 </form>
 </main>
-<div class="actions"><button class="btn secondary" type="button" id="previewBtn">Aperçu du document</button><button class="btn primary" type="button" id="pdfBtn">Télécharger le PDF directement</button><button class="btn danger" type="button" id="resetBtn">Effacer le formulaire</button></div><footer>Constat de voirie — Pôle Nord — téléchargez le PDF avant de fermer la page ; les données restent dans cette session du navigateur.</footer>
+<div class="actions"><button class="btn secondary" type="button" id="previewBtn">Aperçu du document</button><button class="btn primary" type="button" id="pdfBtn">Télécharger le PDF directement</button><button class="btn danger" type="button" id="resetBtn">Effacer le formulaire</button></div>
+<div id="pdfStatus" role="status" aria-live="polite" style="max-width:900px;margin:10px auto 18px;padding:0 16px;text-align:center;font-weight:600;color:#173b5e"></div><footer>Constat de voirie — Pôle Nord — téléchargez le PDF avant de fermer la page ; les données restent dans cette session du navigateur.</footer>
 <div id="report"></div>
 <script>
 const $=id=>document.getElementById(id);let photos=[];const signatures={padPole:null,padCon:null,padCompany:null};
@@ -303,40 +304,55 @@ function makePdfFromCanvases(canvases){
  chunks.push(enc.encode(xref));return new Blob([joinBytes(chunks)],{type:'application/pdf'});
 }
 async function exportPdfDirect(){
- const btn=$('pdfBtn');if(btn.disabled)return;btn.disabled=true;const old=btn.textContent;btn.textContent='Génération du PDF…';
- let url=null;
+ const btn=$('pdfBtn'),status=$('pdfStatus');
+ if(!btn||btn.disabled)return;
+ btn.disabled=true;
+ const old=btn.textContent;
+ btn.textContent='Génération du PDF…';
+ if(status)status.textContent='Préparation du document… Ne fermez pas cette page.';
  try{
+  if(status)status.textContent='Chargement du modèle et préparation des pages…';
   const canvases=await buildDirectPdfPages();
-  if(!Array.isArray(canvases)||!canvases.length)throw new Error('Aucune page n’a été créée.');
+  if(!Array.isArray(canvases)||!canvases.length)throw new Error('Aucune page PDF n’a été créée.');
+  if(status)status.textContent='Assemblage du fichier PDF…';
   const blob=makePdfFromCanvases(canvases);
   if(!(blob instanceof Blob)||blob.size<1000)throw new Error('Le fichier PDF généré est vide ou incomplet.');
-  url=URL.createObjectURL(blob);
+  if(!window.URL||typeof URL.createObjectURL!=='function')throw new Error('Ce navigateur ne permet pas de créer le fichier PDF. Essayez avec Chrome, Edge ou Safari à jour.');
+  const url=URL.createObjectURL(blob);
   const ref=(val('poleRef')==='—'?'sans-reference':val('poleRef')).replace(/[^a-z0-9_-]+/gi,'_');
   const filename=`Constat_Pole_Nord_${ref}.pdf`;
-  // Firefox lancé depuis file:// peut afficher un onglet about:blank si une URL Blob
-  // est ouverte avant la fin de la génération. Ne pas ouvrir d’onglet automatiquement.
-  // Proposer un lien explicite, activé par un vrai clic utilisateur, comme secours fiable.
-  let link=$('pdfDownloadFallback');
-  if(!link){link=document.createElement('a');link.id='pdfDownloadFallback';link.className='btn secondary';link.style.display='inline-block';link.style.margin='10px auto';link.style.textAlign='center';link.style.textDecoration='none';link.style.fontWeight='700';link.style.color='#173b5e';link.style.background='#e6eef3';link.style.padding='13px 18px';link.style.borderRadius='10px';link.style.maxWidth='100%';link.style.overflowWrap='anywhere';
-   const holder=document.createElement('div');holder.id='pdfDownloadHolder';holder.style.textAlign='center';holder.style.padding='8px 16px';holder.setAttribute('aria-live','polite');holder.appendChild(link);const actions=document.querySelector('.actions');actions.insertAdjacentElement('afterend',holder);
+  let holder=$('pdfDownloadHolder'),link=$('pdfDownloadFallback');
+  if(!holder){
+   holder=document.createElement('div');holder.id='pdfDownloadHolder';
+   holder.style.cssText='max-width:900px;margin:10px auto 20px;padding:12px 16px;text-align:center;border:1px solid #b8cbd8;border-radius:12px;background:#f4f8fb';
+   holder.setAttribute('aria-live','polite');
+   const actions=document.querySelector('.actions');
+   if(actions)actions.insertAdjacentElement('afterend',holder);else document.body.appendChild(holder);
   }
-  link.href=url;link.download=filename;link.textContent='Télécharger le PDF : '+filename;link.style.display='inline-block';
-  // Premier essai automatique, puis lien persistant si Firefox bloque le téléchargement.
-  const a=document.createElement('a');a.href=url;a.download=filename;a.style.position='fixed';a.style.left='-10000px';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
-  btn.textContent='PDF généré — cliquez sur le lien de téléchargement si nécessaire';
-  setTimeout(()=>{btn.textContent=old;},5000);
-  // Ne pas révoquer l’URL immédiatement : le lien de secours reste utilisable.
+  if(!link){
+   link=document.createElement('a');link.id='pdfDownloadFallback';link.className='btn primary';
+   link.style.cssText='display:inline-block;text-decoration:none;font-weight:700;padding:13px 20px;border-radius:10px;overflow-wrap:anywhere';
+   holder.appendChild(link);
+  }
+  link.href=url;link.download=filename;
+  link.textContent='Ouvrir / télécharger le PDF : '+filename;
+  link.style.display='inline-block';
+  link.setAttribute('aria-label','Ouvrir ou télécharger le constat PDF');
   link.dataset.objectUrl=url;
+  if(status)status.textContent=`PDF prêt (${(blob.size/1024/1024).toFixed(2)} Mo). Appuyez sur le bouton ci-dessous pour l’ouvrir ou le télécharger.`;
+  btn.textContent='PDF généré';
+  if(link.scrollIntoView)link.scrollIntoView({behavior:'smooth',block:'center'});
  }catch(err){
   console.error('Erreur export PDF Pôle Nord:',err);
-  alert('Impossible de générer le PDF. Vérifiez que les cinq fichiers template-page-*.jpg sont présents à côté de index.html. Détail : '+(err&&err.message?err.message:String(err)));
+  const message=(err&&err.message)?err.message:String(err);
+  if(status)status.textContent='Échec de la génération du PDF : '+message;
+  alert('Impossible de générer le PDF : '+message);
   btn.textContent=old;
  }finally{btn.disabled=false;}
 }
-
 function preview(){buildReport();$('report').style.display='block';$('report').scrollIntoView({behavior:'smooth'});}
 $('previewBtn').addEventListener('click',preview);
-$('pdfBtn').addEventListener('click',exportPdfDirect);
+$('pdfBtn').addEventListener('click',e=>{e.preventDefault();exportPdfDirect().catch(err=>{console.error(err);const s=$('pdfStatus');if(s)s.textContent='Erreur PDF : '+(err?.message||String(err));});});
 $('resetBtn').addEventListener('click',()=>{if(!confirm('Effacer les champs et les photos ? Cette action est irréversible.'))return;$('form').reset();photos=[];['padPole','padCon','padCompany'].forEach(id=>$(id)._clear());renderPhotos();$('report').style.display='none'});
 // Dates par défaut : date locale du navigateur
 let now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);$('reportDate').value=local;

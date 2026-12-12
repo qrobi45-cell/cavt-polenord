@@ -14,3 +14,11 @@ Mise en service :
 
 Remarque :
 Le PDF utilise le modèle fourni en arrière-plan. Les pages 1 et 2 sont livrées en JPG local ; les pages de prescriptions intégrées au code restent embarquées dans l'application.
+
+
+CORRECTIF PDF — VERSION v3
+Le bouton PDF affiche maintenant les étapes de génération et un lien visible
+« Ouvrir / télécharger le PDF ». Sur téléphone, appuyer sur ce lien après
+l'apparition du message « PDF prêt ».
+Après remplacement des fichiers dans le dépôt GitHub connecté à Cloudflare,
+attendre le nouveau déploiement puis actualiser l'application.
