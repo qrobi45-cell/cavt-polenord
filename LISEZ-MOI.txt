@@ -1,0 +1,16 @@
+APPLICATION CONSTAT DE VOIRIE — PÔLE NORD
+Orléans Métropole
+
+Contenu :
+- index.html : application de saisie, photos, signatures et génération PDF.
+- template-page-1.jpg / template-page-2.jpg : fonds A4 du constat fourni.
+- manifest.webmanifest, sw.js et icônes : installation PWA et cache hors connexion.
+
+Mise en service :
+1. Décompresser tout le ZIP dans un même dossier.
+2. Héberger le dossier sur un serveur HTTPS (ou localhost) pour activer l'installation PWA et le service worker.
+3. Ouvrir index.html pour utiliser le formulaire.
+4. Pour une installation sur tablette/téléphone, ouvrir l'adresse HTTPS dans le navigateur puis choisir « Installer » / « Ajouter à l'écran d'accueil ».
+
+Remarque :
+Le PDF utilise le modèle fourni en arrière-plan. Les pages 1 et 2 sont livrées en JPG local ; les pages de prescriptions intégrées au code restent embarquées dans l'application.
