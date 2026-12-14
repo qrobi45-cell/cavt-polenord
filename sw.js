@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pole-nord-constat-v11';
+const CACHE_NAME = 'pole-nord-constat-v12';
 const ASSETS = [
   './',
   './index.html',
