@@ -1,4 +1,4 @@
-const CACHE='constat-voirie-cavt-web-v8';
+const CACHE='constat-voirie-cavt-web-v9';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./apple-touch-icon.png','./app-icon-192.png','./app-icon-512.png','./template-page-1.jpg','./template-page-2.jpg','./template-page-3.jpg','./template-page-4.jpg','./template-page-5.jpg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await Promise.all(FILES.map(async path=>{try{const response=await fetch(path,{cache:'reload'});if(response.ok)await cache.put(path,response);}catch(_){}}));await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('constat-voirie-cavt-')&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim();})()));
