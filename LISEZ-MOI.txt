@@ -1,24 +1,23 @@
-APPLICATION CONSTAT DE VOIRIE — PÔLE NORD
-Orléans Métropole
+APPLICATION CAVT — VERSION CORRIGÉE (BÊTA DE VALIDATION)
 
-Contenu :
-- index.html : application de saisie, photos, signatures et génération PDF.
-- template-page-1.jpg / template-page-2.jpg : fonds A4 du constat fourni.
-- manifest.webmanifest, sw.js et icônes : installation PWA et cache hors connexion.
+CONTENU
+- index.html : formulaire et génération PDF directe
+- template-page-1.jpg à template-page-5.jpg : fonds de pages issus du modèle fourni
+- sw.js / manifest.webmanifest / icon.svg : installation PWA et cache hors connexion
 
-Mise en service :
-1. Décompresser tout le ZIP dans un même dossier.
-2. Héberger le dossier sur un serveur HTTPS (ou localhost) pour activer l'installation PWA et le service worker.
-3. Ouvrir index.html pour utiliser le formulaire.
-4. Pour une installation sur tablette/téléphone, ouvrir l'adresse HTTPS dans le navigateur puis choisir « Installer » / « Ajouter à l'écran d'accueil ».
+GÉNÉRATION DU PDF
+Le bouton « Télécharger le PDF directement » fabrique le PDF sans ouvrir de nouvel onglet automatiquement (ce comportement provoquait un onglet blanc dans Firefox lorsque index.html était ouvert depuis un dossier). Le téléchargement automatique est tenté ; un lien « Télécharger le PDF : … » reste ensuite visible sous les boutons pour permettre un téléchargement manuel si Firefox bloque le premier essai.
+Le PDF est composé de pages image haute résolution afin de préserver au mieux la présentation du modèle CAVT. En conséquence, le texte du fond n’est pas sélectionnable/recherchable comme dans un PDF bureautique natif.
+Après téléchargement, ouvrez le fichier dans Adobe Acrobat Reader, Aperçu (macOS), ou le lecteur PDF installé sur l’appareil. Une application web ne peut pas forcer l’ouverture d’Adobe sur tous les appareils : le système et le navigateur gardent le contrôle de cette association.
 
-Remarque :
-Le PDF utilise le modèle fourni en arrière-plan. Les pages 1 et 2 sont livrées en JPG local ; les pages de prescriptions intégrées au code restent embarquées dans l'application.
+INSTALLATION / UTILISATION
+1. Conserver tous les fichiers dans le même dossier.
+2. Pour une installation PWA/hors connexion, héberger le dossier sur un site HTTPS puis ouvrir index.html dans le navigateur et utiliser « Installer / Ajouter à l’écran d’accueil » si proposé.
+3. Remplir le constat, ajouter les photos/légendes et les signatures, puis cliquer sur « Télécharger le PDF directement ».
+4. Vérifier le PDF final avant transmission officielle.
 
-
-CORRECTIF PDF — VERSION v3
-Le bouton PDF affiche maintenant les étapes de génération et un lien visible
-« Ouvrir / télécharger le PDF ». Sur téléphone, appuyer sur ce lien après
-l'apparition du message « PDF prêt ».
-Après remplacement des fichiers dans le dépôt GitHub connecté à Cloudflare,
-attendre le nouveau déploiement puis actualiser l'application.
+LIMITES DE VALIDATION
+- Le code JavaScript a été contrôlé syntaxiquement après correction du parcours de téléchargement.
+- L’environnement de test automatisé a bloqué le lancement du navigateur ; l’export n’a donc pas pu être validé en exécution de bout en bout dans cette session.
+- Les positions des champs sont reprises de la maquette existante et doivent être validées visuellement sur les appareils réels avant mise en production.
+- Les signatures manuscrites insérées dans le PDF sont des images ; elles ne constituent pas une signature électronique qualifiée/certifiée.

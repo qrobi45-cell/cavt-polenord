@@ -1,0 +1,32 @@
+APPLICATION CAVT — VERSION WEB MOBILE
+====================================
+
+Cette version est préparée pour les tablettes Android et les iPhone/iPad. Elle conserve le formulaire CAVT, les signatures tactiles, l'ajout de photos et la génération locale du PDF.
+
+IMPORTANT : cette archive n'est pas une adresse web publique. Pour qu'elle soit accessible sur Android et iPhone, publiez le contenu du dossier sur un hébergement statique HTTPS. L'ouverture directe de index.html depuis un dossier ne permet pas l'installation PWA ni le fonctionnement fiable du mode hors connexion.
+
+MISE EN LIGNE (méthode simple)
+1. Décompressez l'archive sur un ordinateur.
+2. Ouvrez un service d'hébergement statique qui fournit HTTPS (par exemple Netlify Drop ou un hébergement web que vous utilisez déjà).
+3. Déposez le dossier décompressé ou son contenu selon les instructions de l'hébergeur. Le fichier index.html doit être à la racine publiée, à côté de sw.js, manifest.webmanifest et des images template-page-*.jpg.
+4. Ouvrez l'adresse HTTPS fournie et testez un PDF sur ordinateur avant de l'utiliser sur le terrain.
+
+INSTALLER SUR ANDROID
+1. Ouvrez l'adresse HTTPS dans Chrome.
+2. Menu ⋮ > « Installer l'application » ou « Ajouter à l'écran d'accueil » (le libellé dépend de la version).
+
+INSTALLER SUR IPHONE / IPAD
+1. Ouvrez l'adresse HTTPS dans Safari.
+2. Touchez Partager > « Sur l'écran d'accueil » > Ajouter.
+
+UTILISATION TERRAIN
+- Autorisez l'accès aux photos/caméra si le navigateur le demande.
+- Les signatures se tracent au doigt ou au stylet.
+- Les données sont traitées localement dans le navigateur; le PDF est assemblé sur l'appareil.
+- Téléchargez ou enregistrez le PDF avant de fermer la page.
+- Le fonctionnement hors connexion est disponible après une première visite en ligne réussie, si le navigateur conserve le cache.
+
+À SAVOIR
+- Aucune adresse publique n'est créée par la production de cette archive; il faut la publier sur un hébergement.
+- Tester la génération du PDF sur les appareils réellement utilisés, en particulier iOS/Safari, avant mise en production.
+- Les données du formulaire ne sont pas garanties conservées après fermeture/actualisation; téléchargez le PDF avant de quitter.
